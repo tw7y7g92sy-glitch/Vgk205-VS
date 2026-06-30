@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Beleggen VGK205</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root{--black:#030406;--panel:#0b0f16;--ink:#f8fafc;--muted:#aab4c3;--gold:#d9aa3f;--gold2:#f2c766;--line:rgba(255,255,255,.14);--white:#fff;--green:#1d6f42}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:Inter,Arial,sans-serif;background:#f3f5f7;color:#10131a}
+    .topbar{height:66px;background:#030406;color:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 34px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:9999}
+    .brand{display:flex;align-items:center;gap:16px}.logo{font-size:39px;letter-spacing:2px;font-weight:800}.brand small{display:block;color:#d7dde8;line-height:1.2;letter-spacing:.8px}.project-title{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;margin-left:8px;border-left:1px solid rgba(255,255,255,.25);padding-left:14px}
+    nav{display:flex;gap:30px;align-items:center}nav a{color:#f8fafc;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.25px}.login{border:1px solid rgba(255,255,255,.45);padding:12px 18px;border-radius:4px}
+    .hero{display:grid;grid-template-columns:1.05fr .95fr;min-height:560px;background:#050608;color:white}.hero-left{padding:54px 38px 22px;background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.35)),url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?q=80&w=1800&auto=format&fit=crop') center/cover}.hero h1{font-size:57px;line-height:1.02;margin:0 0 18px;font-weight:800;max-width:650px}.hero p{font-size:18px;line-height:1.55;color:#f1f5f9;max-width:650px}.actions{display:flex;gap:18px;margin:28px 0}.btn{padding:14px 25px;border-radius:4px;border:1px solid rgba(255,255,255,.55);text-decoration:none;color:white;font-weight:800;font-size:13px}.btn.primary{background:white;color:#07080b;border-color:white}.btn span{margin-left:15px}
+    .kpis{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line);margin-top:30px;background:rgba(3,6,12,.70);backdrop-filter:blur(8px)}.kpi{padding:20px 18px;border-right:1px solid var(--line);min-height:112px}.kpi:last-child{border-right:0}.kpi .icon{color:var(--gold);font-size:23px}.kpi small{display:block;font-size:10px;font-weight:800;text-transform:uppercase;color:#d7dde8;margin:8px 0}.kpi b{font-size:28px}.kpi em{font-style:normal;font-size:12px;color:#d9e0eb}
+    .hero-right{position:relative;background:#0a0c10;padding:26px;border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(430px,1fr) auto;gap:14px}#map{height:100%;min-height:430px;border:1px solid rgba(255,255,255,.10);border-radius:6px;z-index:1}.map-title{position:relative;z-index:2;max-width:none;background:rgba(3,4,6,.72);padding:16px;border:1px solid rgba(255,255,255,.12);border-radius:8px}.map-title h2{margin:0 0 8px;color:white}.map-title p{margin:0;color:#d8dee9;font-size:14px;line-height:1.45}.map-card{position:relative;width:100%;background:rgba(8,10,14,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 45px rgba(0,0,0,.30);border-radius:12px;padding:18px;z-index:2;color:white}.map-card img{width:100%;height:95px;object-fit:cover;margin:10px 0;border-radius:6px}.map-card h3{margin:0 0 6px}.map-card p{margin:0;color:#dfe7f0}.map-card ul{font-size:12px;padding-left:18px;line-height:1.75;color:#eef2f7}.map-card button{background:white;border:0;padding:10px 16px;font-weight:800;border-radius:4px}.leaflet-popup-content-wrapper{border-radius:10px}.leaflet-control-zoom a{background:#10141c!important;color:white!important;border-color:rgba(255,255,255,.2)!important}
+    .wrap{padding:18px 22px 0}.analytics{display:grid;grid-template-columns:1.05fr .95fr 1.15fr 1.55fr;gap:14px}.panel{background:white;border:1px solid #e2e7ef;border-radius:9px;padding:18px;box-shadow:0 4px 20px rgba(15,23,42,.05)}.panel h3{margin:0 0 14px;font-size:18px}.region-row{display:grid;grid-template-columns:106px 1fr 36px;gap:12px;align-items:center;font-size:13px;margin:16px 0}.bar{height:13px;background:#eef1f5}.bar span{display:block;height:100%;background:#07101c}.finance-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.finance-notes{border-left:1px solid #e2e7ef;padding-left:18px;font-size:13px;line-height:2.55}
+    .portfolio{padding:12px 22px 0}.portfolio h2{margin:0 0 12px}.cards{display:grid;grid-template-columns:repeat(7,1fr);gap:14px}.asset{background:white;border:1px solid #e2e7ef;border-radius:9px;overflow:hidden;box-shadow:0 4px 20px rgba(15,23,42,.05);transition:.25s}.asset:hover{transform:translateY(-5px);box-shadow:0 18px 35px rgba(15,23,42,.13)}.asset-img{position:relative;height:118px;overflow:hidden}.asset img{width:100%;height:100%;object-fit:cover;transition:.5s}.asset:hover img{transform:scale(1.08)}.tag{position:absolute;top:8px;left:8px;background:#1b5f38;color:white;border:1px solid rgba(255,255,255,.5);font-size:10px;font-weight:800;padding:4px 7px;border-radius:4px}.asset-body{padding:12px 12px 14px}.asset h4{margin:0 0 5px;font-size:15px}.asset p{margin:0 0 8px;color:#46515f;font-size:12px}.asset ul{margin:0;padding-left:15px;font-size:12px;line-height:1.6}.details{display:block;margin-top:12px;padding-top:11px;border-top:1px solid #e5e9ef;text-decoration:none;color:#07101c;font-size:12px;font-weight:800;cursor:pointer}
+    .thesis{margin-top:12px;background:#030406;color:white;display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:26px;border-top:1px solid var(--line)}.thesis-item{padding:0 24px;border-right:1px solid rgba(255,255,255,.2)}.thesis-item:last-child{border-right:0}.thesis-icon{font-size:32px;color:var(--gold)}.thesis-item h4{margin:8px 0 6px}.thesis-item p{color:#d7dde8;font-size:13px;line-height:1.5;margin:0}.conclusions{background:#fff;padding:34px 28px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.conclusions h2{grid-column:1/-1;margin:0;font-size:30px}.conclusion{background:#f6f8fb;border-left:5px solid var(--gold);padding:18px;border-radius:6px;line-height:1.55}.footer{background:#050608;color:#cbd5e1;padding:18px 30px;display:flex;justify-content:space-between;font-size:12px;border-top:1px solid var(--line)}
+    @media(max-width:1150px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}.analytics{grid-template-columns:1fr 1fr}.cards{grid-template-columns:repeat(3,1fr)}.thesis{grid-template-columns:repeat(2,1fr);gap:22px}.thesis-item{border-right:0}.conclusions{grid-template-columns:1fr}}
+    @media(max-width:720px){.topbar{height:auto;align-items:flex-start;padding:18px;gap:12px;flex-direction:column}.brand{flex-wrap:wrap}nav{flex-wrap:wrap;gap:14px}.hero h1{font-size:38px}.hero-left{padding:38px 22px}.kpis,.analytics,.cards,.thesis{grid-template-columns:1fr}.map-card{position:relative;width:100%;margin-top:0}.map-title{position:relative;top:auto;left:auto;margin-bottom:12px}.hero-right{padding:18px}#map{height:430px;min-height:430px}.wrap,.portfolio{padding:16px}.footer{flex-direction:column;gap:8px}}
+  </style>
+
+  <style id="github-pages-compatibility-fix">
+    img{max-width:100%}
+    @media print{.topbar{position:relative!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">REIE</div><small>REAL ESTATE<br>INVESTMENTS EUROPE</small><div class="project-title">Project Beleggen VGK205</div></div>
+    <nav><a href="#overview">OVERVIEW</a><a href="#portfolio">PORTFOLIO</a><a href="#strategie">INVESTERINGSSTRATEGIE</a><a href="#esg">ESG</a><a href="#research">RESEARCH</a><a class="login" href="#">PROJECT BELEGGEN VGK205</a></nav>
+  </header>
+
+  <main id="overview" class="hero">
+    <section class="hero-left">
+      <h1>Investeren in duurzame waarde</h1>
+      <p>Stabiele kasstromen. Duurzame groei. Langetermijn impact.</p>
+      <p>REIE investeert institutioneel in hoogwaardige residentiële en logistieke vastgoedobjecten op strategische locaties in Nederland.</p>
+      <div class="actions"><a class="btn primary" href="#portfolio">BEKIJK PORTFOLIO <span>→</span></a><a class="btn" href="#strategie">ONZE STRATEGIE <span>→</span></a></div>
+      <div class="kpis">
+        <div class="kpi"><div class="icon">◎</div><small>Portefeuillewaarde</small><b>€100 mln</b><br><em>Totaal marktwaarde</em></div>
+        <div class="kpi"><div class="icon">↗</div><small>Doelrendement (IRR)</small><b>5,9%</b><br><em>Netto rendement p.j.</em></div>
+        <div class="kpi"><div class="icon">%</div><small>Bruto aanvangsrendement</small><b>6,5%</b><br><em>Gemiddeld BAR</em></div>
+        <div class="kpi"><div class="icon">♙</div><small>Bezettingsgraad</small><b>98,1%</b><br><em>Gemiddelde</em></div>
+        <div class="kpi"><div class="icon">▦</div><small>Financiering</small><b>40/60</b><br><em>EV / VV</em></div>
+        <div class="kpi"><div class="icon">◇</div><small>ESG score</small><b>A+</b><br><em>Gemiddeld portfolio</em></div>
+      </div>
+    </section>
+    <section class="hero-right">
+      <div class="map-title"><h2>Investeringslocaties</h2><p>Klik op een marker. De kaart zoomt in en het informatiepaneel verandert mee.</p></div>
+      <div id="map"></div>
+      <div class="map-card" id="mapCard"></div>
+    </section>
+  </main>
+
+  <section class="wrap" id="research">
+    <div class="analytics">
+      <div class="panel"><h3>Asset allocatie</h3><canvas id="allocChart" height="210"></canvas></div>
+      <div class="panel"><h3>Verdeling per regio <small>(naar waarde)</small></h3>
+        <div class="region-row"><span>Randstad</span><div class="bar"><span style="width:71%"></span></div><b>71%</b></div>
+        <div class="region-row"><span>Noord-Brabant</span><div class="bar"><span style="width:18%"></span></div><b>18%</b></div>
+        <div class="region-row"><span>Gelderland</span><div class="bar"><span style="width:8%"></span></div><b>8%</b></div>
+        <div class="region-row"><span>Overig NL</span><div class="bar"><span style="width:3%"></span></div><b>3%</b></div>
+      </div>
+      <div class="panel"><h3>Verwacht netto rendement (IRR)</h3><canvas id="irrChart" height="210"></canvas></div>
+      <div class="panel"><h3>Financieringsstructuur</h3><div class="finance-grid"><canvas id="financeChart" height="220"></canvas><div class="finance-notes"><b>Eigen vermogen</b> 40%<br><b>Vreemd vermogen</b> 60%<br><b>Gem. rente</b> 3,1%<br><b>Interest Coverage Ratio</b> 2,6x</div></div></div>
+    </div>
+  </section>
+
+  <section class="portfolio" id="portfolio"><h2>Onze portefeuille</h2>
+    <div class="cards" id="assetCards"></div>
+  </section>
+
+  <section class="thesis" id="strategie">
+    <div class="thesis-item"><div class="thesis-icon">▥</div><h4>Structurele vraag</h4><p>Woningtekort en e-commerce drijven langdurige vraag aan.</p></div>
+    <div class="thesis-item"><div class="thesis-icon">↗</div><h4>Onze toegevoegde waarde</h4><p>Lange huurcontracten met solvabele huurders.</p></div>
+    <div class="thesis-item"><div class="thesis-icon">◎</div><h4>Strategische locaties</h4><p>Focus op toplocaties met beperkte nieuwbouw.</p></div>
+    <div class="thesis-item" id="esg"><div class="thesis-icon">◇</div><h4>Duurzaamheid</h4><p>Investeren in energiezuinige panden met toekomstwaarde.</p></div>
+    <div class="thesis-item"><div class="thesis-icon">⌂</div><h4>Risicobeheersing</h4><p>Diversificatie, lage LTV en conservatieve financiering.</p></div>
+    <div class="thesis-item"><div class="thesis-icon">⌁</div><h4>Waardecreatie</h4><p>Actief assetmanagement voor optimalisatie en groei.</p></div>
+  </section>
+
+  <section class="conclusions">
+    <h2>Uitgelichte conclusies</h2>
+    <div class="conclusion"><b>Residentieel blijft de stabiele basis.</b><br>Door het aanhoudende woningtekort en de focus op Arnhem blijft de huurvraag robuust. Dit ondersteunt bezetting, huurindexatie en waardevastheid.</div>
+    <div class="conclusion"><b>Logistiek versterkt het rendement.</b><br>Amsterdam-Westelijk Havengebied, Schiphol, Hoofddorp, Eindhoven, Den Bosch en Berkel en Rodenrijs liggen in of nabij belangrijke distributie- en handelscorridors.</div>
+    <div class="conclusion"><b>De portefeuille past bij een Core-profiel.</b><br>De strategie kiest voor voorspelbare kasstromen, beperkte leegstand, sterke locaties en financiering met 40% eigen vermogen en 60% vreemd vermogen.</div>
+    <div class="conclusion"><b>Duurzaamheid is een waardedrijver.</b><br>Objecten met sterke energielabels en toekomstbestendige specificaties beperken capex-risico en blijven aantrekkelijk voor huurders, financiers en institutionele beleggers.</div>
+  </section>
+
+  <footer class="footer"><span>Project Beleggen VGK205</span><span>Institutioneel vastgoed. Duurzaam rendement. Langetermijn waarde.</span><span>© 2026 REIE</span></footer>
+
+  <script>
+    const gold = '#d9aa3f', black = '#07101c';
+    const properties = [
+      {name:'Arnhem – Wooncomplexen', type:'Residentieel', tag:'RESIDENTIEEL', lat:51.985, lng:5.898, subtitle:'Postcode 6841 & 6851', img:'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?q=80&w=1000&auto=format&fit=crop', facts:['320 appartementen','Gem. huur: €1.150 p.m.','BAR: 5,4%','ESG label: A']},
+      {name:'Amsterdam – Westelijk Havengebied', type:'Logistiek', tag:'LOGISTIEK', lat:52.405, lng:4.807, subtitle:'Postcode 1047', img:'https://images.unsplash.com/photo-1590496793929-36417d3117de?q=80&w=1000&auto=format&fit=crop', facts:['52.000 m² logistiek','Strategische havenlocatie','BAR: 6,6%','ESG label: A+']},
+      {name:'Berkel en Rodenrijs', type:'Logistiek', tag:'LOGISTIEK', lat:51.994, lng:4.479, subtitle:'Logistiek pand', img:'https://images.unsplash.com/photo-1578575437130-527eed3abbec?q=80&w=1000&auto=format&fit=crop', facts:['28.750 m² logistiek','Nabij Randstad-corridor','BAR: 6,4%','ESG label: A+']},
+      {name:'’s-Hertogenbosch', type:'Logistiek', tag:'LOGISTIEK', lat:51.697, lng:5.303, subtitle:'Logistiek centrum', img:'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?q=80&w=1000&auto=format&fit=crop', facts:['36.000 m² logistiek','Zuidelijke distributie-as','BAR: 6,5%','ESG label: A']},
+      {name:'Hoofddorp', type:'Logistiek', tag:'LOGISTIEK', lat:52.306, lng:4.690, subtitle:'Logistiek pand', img:'https://images.unsplash.com/photo-1581092160607-ee22621dd758?q=80&w=1000&auto=format&fit=crop', facts:['41.000 m² logistiek','Nabij Schipholregio','BAR: 6,7%','ESG label: A+']},
+      {name:'Eindhoven', type:'Logistiek', tag:'LOGISTIEK', lat:51.441, lng:5.478, subtitle:'Brainport logistiek', img:'https://images.unsplash.com/photo-1587293852726-70cdb56c2866?q=80&w=1000&auto=format&fit=crop', facts:['33.500 m² logistiek','Brainport ecosysteem','BAR: 6,6%','ESG label: A+']},
+      {name:'Schiphol / Luchthavengebied', type:'Logistiek', tag:'LOGISTIEK', lat:52.310, lng:4.768, subtitle:'Logistiek distributiecentrum', img:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=1000&auto=format&fit=crop', facts:['45.000 m² logistiek','Internationale 3PL-hub','BAR: 6,7%','ESG label: A+']}
+    ];
+
+    function cardHTML(p){return `<h3>${p.name}</h3><p>${p.type}</p><img src="${p.img}" alt="${p.name}"><ul>${p.facts.map(f=>`<li>${f}</li>`).join('')}</ul><button onclick="document.getElementById('portfolio').scrollIntoView({behavior:'smooth'})">BEKIJK OBJECT</button>`}
+    const mapCard = document.getElementById('mapCard');
+    function selectProperty(p, marker){mapCard.innerHTML = cardHTML(p); map.flyTo([p.lat,p.lng], 10, {duration:.85}); if(marker) marker.openPopup();}
+
+    const map = L.map('map', { zoomControl:true, attributionControl:false, scrollWheelZoom:true }).setView([52.05,5.05],7);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19}).addTo(map);
+    const icon = L.divIcon({className:'custom-pin',html:'<div style="width:24px;height:24px;border-radius:50%;background:#d9aa3f;border:4px solid white;box-shadow:0 8px 24px rgba(0,0,0,.7)"></div>',iconSize:[32,32],iconAnchor:[16,16]});
+    const markers=[];
+    properties.forEach((p,i)=>{const marker=L.marker([p.lat,p.lng],{icon}).addTo(map).bindPopup(`<b>${p.name}</b><br>${p.subtitle}<br>${p.facts[2]}`); marker.on('click',()=>selectProperty(p,marker)); markers.push(marker);});
+    const group = L.featureGroup(markers); map.fitBounds(group.getBounds().pad(0.23)); mapCard.innerHTML = '<h3>Selecteer een investeringslocatie</h3><p>Klik op een gouden marker op de kaart voor objectinformatie. De informatie verschijnt onder de kaart, zodat de kaart volledig zichtbaar blijft.</p>'; setTimeout(()=>map.invalidateSize(),250);
+
+    const cards = document.getElementById('assetCards');
+    cards.innerHTML = properties.map((p,i)=>`<article class="asset" onclick="selectProperty(properties[${i}], markers[${i}]); document.getElementById('overview').scrollIntoView({behavior:'smooth'});"><div class="asset-img"><span class="tag">${p.tag}</span><img src="${p.img}" alt="${p.name}"></div><div class="asset-body"><h4>${p.name}</h4><p>${p.subtitle}</p><ul>${p.facts.slice(0,4).map(f=>`<li>${f}</li>`).join('')}</ul><a class="details">BEKIJK DETAILS →</a></div></article>`).join('');
+
+    Chart.defaults.font.family='Inter'; Chart.defaults.color='#10131a';
+    new Chart(document.getElementById('allocChart'),{type:'doughnut',data:{labels:['Residentieel','Logistiek'],datasets:[{data:[60,40],backgroundColor:[black,gold],borderWidth:0}]},options:{plugins:{legend:{position:'right'}},cutout:'60%'}});
+    new Chart(document.getElementById('irrChart'),{type:'line',data:{labels:['2025','2026','2027','2028','2029','2030'],datasets:[{label:'REIE Portfolio',data:[3.0,4.2,5.0,5.5,5.8,5.9],borderColor:black,backgroundColor:black,tension:.35},{label:'MSCI Property Index NL',data:[1.5,2.6,3.2,4.0,4.5,4.8],borderColor:gold,backgroundColor:gold,tension:.35}]},options:{scales:{y:{ticks:{callback:v=>v+'%'}}}}});
+    new Chart(document.getElementById('financeChart'),{type:'doughnut',data:{labels:['Eigen vermogen','Vreemd vermogen'],datasets:[{data:[40,60],backgroundColor:[black,gold],borderWidth:0}]},options:{plugins:{legend:{position:'right'}},cutout:'58%'}});
+  </script>
+</body>
+</html>
